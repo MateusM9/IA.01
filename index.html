@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. IA</title>
+<style>
+  body {
+    background: radial-gradient(circle, #00111a 0%, #000 100%);
+    color: #00ffff;
+    font-family: 'Consolas', monospace;
+    text-align: center;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 30px;
+  }
+
+  h1 {
+    text-shadow: 0 0 20px #00ffff;
+    margin-top: 15px;
+    font-size: 2em;
+  }
+
+  .console {
+    width: 70%;
+    max-width: 600px;
+    margin: 20px auto;
+    border: 2px solid #00ffff;
+    border-radius: 10px;
+    padding: 20px;
+    background-color: rgba(0, 255, 255, 0.05);
+    box-shadow: 0 0 15px #00ffff33;
+    text-align: left;
+    height: 300px;
+    overflow-y: auto;
+  }
+
+  .msg { margin: 10px 0; }
+  .jarvis { color: #00ffff; }
+  .user { color: #00ff88; }
+
+  input {
+    width: 70%;
+    max-width: 500px;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background-color: rgba(0, 255, 255, 0.1);
+    color: #00ffff;
+    font-family: 'Consolas', monospace;
+    font-size: 16px;
+    outline: none;
+    text-align: center;
+    margin-bottom: 10px;
+    box-shadow: 0 0 10px #00ffff33;
+    transition: 0.3s;
+  }
+
+  input:focus { box-shadow: 0 0 15px #00ffffaa; }
+
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background-color: #00ffff33;
+    color: #00ffff;
+    font-family: 'Consolas', monospace;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover { background-color: #00ffff55; }
+</style>
+</head>
+<body>
+
+<h1>J.A.R.V.I.S. IA ONLINE</h1>
+
+<div class="console" id="console">
+  <div class="msg jarvis">[JARVIS]: Olá, senhor. Estou conectado à OpenAI.</div>
+</div>
+
+<input id="userInput" type="text" placeholder="Digite seu comando..." />
+<button id="sendBtn">Enviar</button>
+
+<script>
+  const consoleDiv = document.getElementById('console');
+  const input = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  // Adiciona mensagens ao console
+  function addMessage(tipo, texto) {
+    const div = document.createElement('div');
+    div.classList.add('msg', tipo);
+    div.innerHTML = texto;
+    consoleDiv.appendChild(div);
+    consoleDiv.scrollTop = consoleDiv.scrollHeight;
+    return div; // retorna para atualizar a última mensagem
+  }
+
+  // Envia a mensagem para o servidor
+  async function enviarMensagem() {
+    const userText = input.value.trim();
+    if (!userText) return;
+
+    addMessage('user', `[Você]: ${userText}`);
+    input.value = '';
+
+    const jarvisDiv = addMessage('jarvis', '[JARVIS]: Processando...');
+
+    const resposta = await enviarParaAPI(userText);
+    jarvisDiv.innerHTML = `[JARVIS]: ${resposta}`;
+  }
+
+  // Envia ao apertar Enter
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') enviarMensagem();
+  });
+
+  // Envia ao clicar no botão
+  sendBtn.addEventListener('click', enviarMensagem);
+
+  // Função que chama a API
+  async function enviarParaAPI(mensagem) {
+    try {
+      const resposta = await fetch('https://ia-production-0a2d.up.railway.app/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mensagem })
+      });
+      const data = await resposta.json();
+      return data.resposta;
+    } catch {
+      return 'Erro ao conectar com o servidor.';
+    }
+  }
+</script>
+
+</body>
+</html>
+
+
+
